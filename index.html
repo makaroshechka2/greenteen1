@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenTeen — Итоговый проект Матвея Подузова (9 класс)</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+body { background: #F0F7F4; color: #1E293B; line-height: 1.65; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+/* Анимация при открытии: росток из земли -> логотип */
+#introSplash {
+position: fixed;
+inset: 0;
+background: linear-gradient(145deg, #163829 0%, #2D6A4F 100%);
+color: #fff;
+z-index: 9999;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 14px;
+transition: opacity 0.55s ease, visibility 0.55s ease, transform 0.55s ease;
+}
+#introSplash.hide {
+opacity: 0;
+visibility: hidden;
+transform: scale(1.03);
+pointer-events: none;
+}
+.sprout-stage {
+position: relative;
+width: 120px;
+height: 112px;
+display: flex;
+align-items: flex-end;
+justify-content: center;
+}
+.soil-bar {
+position: absolute;
+bottom: 8px;
+width: 104px;
+height: 16px;
+border-radius: 999px;
+background: #6B3E26;
+border: 2px solid #9C6644;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+animation: soilPop 0.45s ease-out both;
+}
+.stem-line {
+position: absolute;
+bottom: 22px;
+width: 5px;
+height: 54px;
+border-radius: 4px;
+background: #95D5B2;
+transform-origin: bottom center;
+transform: scaleY(0);
+animation: stemGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+.leaf-left, .leaf-right {
+position: absolute;
+bottom: 58px;
+width: 26px;
+height: 15px;
+background: #74C69D;
+border: 1.5px solid #D8F3DC;
+opacity: 0;
+}
+.leaf-left {
+left: 34px;
+border-radius: 16px 2px 16px 2px;
+transform-origin: right center;
+transform: rotate(-28deg) scale(0.2);
+animation: leafLeftOpen 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+.leaf-right {
+right: 34px;
+border-radius: 2px 16px 2px 16px;
+transform-origin: left center;
+transform: rotate(28deg) scale(0.2);
+animation: leafRightOpen 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+}
+.splash-logo-box {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 12px 22px;
+border-radius: 18px;
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid rgba(216, 243, 220, 0.55);
+opacity: 0;
+transform: translateY(10px) scale(0.92);
+animation: logoMorphIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+}
+.splash-sub {
+font-size: 13px;
+color: #D8F3DC;
+opacity: 0;
+animation: fadeSlideUp 0.5s ease 1.15s forwards;
+}
+
+@keyframes soilPop {
+0% { transform: scaleX(0.3); opacity: 0; }
+100% { transform: scaleX(1); opacity: 1; }
+}
+@keyframes stemGrow {
+0% { transform: scaleY(0); }
+100% { transform: scaleY(1); }
+}
+@keyframes leafLeftOpen {
+0% { opacity: 0; transform: rotate(-28deg) scale(0.2); }
+100% { opacity: 1; transform: rotate(-22deg) scale(1); }
+}
+@keyframes leafRightOpen {
+0% { opacity: 0; transform: rotate(28deg) scale(0.2); }
+100% { opacity: 1; transform: rotate(22deg) scale(1); }
+}
+@keyframes logoMorphIn {
+0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes slideInRight {
+0% { opacity: 0; transform: translateX(48px); }
+100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInLeft {
+0% { opacity: 0; transform: translateX(-48px); }
+100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeSlideUp {
+from { opacity: 0; transform: translateY(12px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseGlow {
+0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(116, 198, 157, 0.7); }
+50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(116, 198, 157, 0); }
+100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(116, 198, 157, 0); }
+}
+@keyframes funBounce {
+0% { transform: scale(1) rotate(0deg); }
+35% { transform: scale(1.1) rotate(-3deg); }
+70% { transform: scale(0.96) rotate(3deg); }
+100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes widgetPop {
+0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sproutDance {
+0%, 100% { transform: rotate(0deg) scale(1); }
+25% { transform: rotate(-14deg) scale(1.08); }
+50% { transform: rotate(14deg) scale(1.12); }
+75% { transform: rotate(-8deg) scale(1.05); }
+}
+@keyframes dropFall {
+0% { transform: translateY(-16px) scale(0.8); opacity: 0; }
+25% { opacity: 1; }
+100% { transform: translateY(56px) scale(1.05); opacity: 0; }
+}
+@keyframes leafGust {
+0% { transform: translateX(-20px) translateY(10px) rotate(0deg); opacity: 0; }
+25% { opacity: 1; }
+100% { transform: translateX(190px) translateY(-28px) rotate(130deg); opacity: 0; }
+}
+@keyframes sunFlash {
+0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); background: #FEF9C3; }
+100% { box-shadow: 0 0 0 14px rgba(250, 204, 21, 0); background: #EEF7F2; }
+}
+
+header { background: #1B4332; color: #fff; padding: 12px 22px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.nav-bar { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+.brand { cursor: pointer; display: flex; align-items: center; gap: 10px; transition: transform 0.22s ease; }
+.brand:hover { transform: translateY(-1px); }
+.logo-mark {
+width: 38px;
+height: 38px;
+border-radius: 11px;
+background: linear-gradient(145deg, #95D5B2, #52B788);
+color: #1B4332;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 900;
+font-size: 17px;
+box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+border: 2px solid #D8F3DC;
+}
+.logo-text-wrap { display: flex; flex-direction: column; line-height: 1.15; }
+.logo-name { font-size: 19px; font-weight: bold; letter-spacing: 0.3px; color: #fff; }
+.logo-tag { font-size: 10px; font-weight: bold; color: #B7E4C7; letter-spacing: 0.8px; text-transform: uppercase; }
+
+.menu { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav-link { background: rgba(255,255,255,0.14); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; transition: background 0.25s ease, transform 0.2s ease, color 0.25s ease; }
+.nav-link:hover { background: rgba(255,255,255,0.26); transform: translateY(-1px); }
+.nav-link.active { background: #74C69D; color: #1B4332; }
+.xp-pill { background: #D8F3DC; color: #1B4332; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; transition: transform 0.25s ease; }
+.xp-pill.bump { animation: pulseGlow 0.65s ease; }
+
+/* Стрелочки по краям экрана для переключения вкладок */
+.edge-nav-btn {
+position: fixed;
+top: 50%;
+transform: translateY(-50%);
+z-index: 90;
+width: 44px;
+height: 64px;
+border-radius: 14px;
+border: 2px solid #74C69D;
+background: rgba(27, 67, 50, 0.88);
+color: #fff;
+font-size: 20px;
+font-weight: bold;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+.edge-nav-btn:hover {
+background: #2D6A4F;
+transform: translateY(-50%) scale(1.06);
+}
+.edge-nav-btn.prev { left: 10px; }
+.edge-nav-btn.next { right: 10px; }
+
+@media (max-width: 720px) {
+.edge-nav-btn {
+width: 36px;
+height: 50px;
+font-size: 16px;
+top: auto;
+bottom: 18px;
+transform: none;
+}
+.edge-nav-btn:hover { transform: scale(1.05); }
+.edge-nav-btn.prev { left: 12px; }
+.edge-nav-btn.next { right: 12px; }
+}
+
+main { flex: 1; max-width: 1120px; width: 100%; margin: 26px auto; padding: 0 56px; }
+@media (max-width: 720px) { main { padding: 0 18px; } }
+
+.page { display: none; }
+.page.active { display: block; animation: slideInRight 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.page.active.slide-left { animation: slideInLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+.hero { background: linear-gradient(135deg, #1B4332, #2D6A4F); color: #fff; border-radius: 20px; padding: 28px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; box-shadow: 0 10px 26px rgba(27, 67, 50, 0.2); }
+.hero-content { flex: 1; min-width: 280px; }
+.hero h1 { font-size: 32px; line-height: 1.25; }
+.hero-photo { width: 340px; max-width: 100%; height: 210px; object-fit: cover; border-radius: 16px; border: 2px solid rgba(216, 243, 220, 0.6); box-shadow: 0 8px 20px rgba(0,0,0,0.25); flex-shrink: 0; background: #2D6A4F; }
+
+.about-project { background: #fff; border-radius: 16px; padding: 22px; border: 1px solid #CBD5E1; border-left: 5px solid #2D6A4F; box-shadow: 0 4px 14px rgba(0,0,0,0.05); margin-bottom: 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.about-photo { width: 150px; height: 106px; object-fit: cover; border-radius: 12px; border: 1px solid #B7E4C7; flex-shrink: 0; background: #EBF5EF; }
+.about-text { flex: 1; min-width: 250px; }
+.about-project h2 { color: #1B4332; margin-bottom: 8px; font-size: 20px; }
+.about-project p { margin-bottom: 8px; color: #334155; }
+.about-project p:last-child { margin-bottom: 0; }
+
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.gallery-card { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #E2E8F0; box-shadow: 0 3px 10px rgba(0,0,0,0.04); transition: transform 0.22s ease; }
+.gallery-card:hover { transform: translateY(-3px); }
+.gallery-card img { width: 100%; height: 130px; object-fit: cover; display: block; background: #EBF5EF; }
+.gallery-caption { padding: 10px 12px; font-size: 13px; font-weight: bold; color: #1B4332; }
+
+.section-heading { color: #1B4332; font-size: 20px; margin-bottom: 14px; }
+
+.btn { background: #74C69D; color: #1B4332; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; display: inline-block; transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease; }
+.btn:hover { background: #95D5B2; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.btn-sm { background: #E2E8F0; color: #1E293B; border: none; padding: 7px 12px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; transition: background 0.2s ease, transform 0.16s ease; }
+.btn-sm:hover { background: #CBD5E1; transform: translateY(-1px); }
+
+.btn-fun {
+background: linear-gradient(135deg, #FDE047, #74C69D);
+color: #1B4332;
+border: 2px solid #2D6A4F;
+padding: 8px 14px;
+border-radius: 999px;
+font-weight: bold;
+font-size: 13px;
+cursor: pointer;
+transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.btn-fun:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 14px rgba(45, 106, 79, 0.2); }
+.btn-fun.popping { animation: funBounce 0.45s ease; }
+
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.feature-box {
+background: #fff;
+border-radius: 16px;
+padding: 20px 16px;
+border: 1px solid #E2E8F0;
+box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+display: flex;
+flex-direction: column;
+align-items: center;
+text-align: center;
+gap: 10px;
+transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+.feature-box:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(27, 67, 50, 0.09); border-color: #B7E4C7; }
+.feature-ico {
+width: 48px;
+height: 48px;
+border-radius: 14px;
+background: #EBF5EF;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+}
+.feature-title { font-size: 16px; font-weight: bold; color: #1B4332; }
+
+.card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 14px rgba(0,0,0,0.05); transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(27, 67, 50, 0.09); border-color: #B7E4C7; }
+.card h2, .card h3 { color: #1B4332; margin-bottom: 8px; }
+.tag { display: inline-block; background: #D8F3DC; color: #1B4332; font-size: 12px; font-weight: bold; padding: 3px 10px; border-radius: 6px; margin-bottom: 8px; }
+
+.stats-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-box { background: #EBF5EF; border: 1px solid #B7E4C7; border-radius: 14px; padding: 14px 16px; }
+.stat-box.streak-box { background: #FFF7ED; border-color: #FDBA74; }
+.stat-label { font-size: 12px; font-weight: bold; color: #475569; text-transform: uppercase; }
+.stat-val { font-size: 22px; font-weight: bold; color: #1B4332; margin-top: 4px; }
+.stat-box.streak-box .stat-val { color: #C2410C; }
+.stat-note { font-size: 12px; color: #64748B; margin-top: 4px; }
+
+.section-banner-photo { width: 100%; height: 150px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; border: 1px solid #B7E4C7; background: #EBF5EF; }
+
+.pocket { background: #fff; border-radius: 16px; border: 1px solid #CBD5E1; margin-bottom: 18px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.04); }
+.pocket-head { background: #EBF5EF; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 12px; transition: background 0.2s ease; }
+.pocket-head:hover { background: #DCF0E4; }
+.pocket-head-left { display: flex; align-items: center; gap: 14px; }
+.pocket-thumb { width: 72px; height: 50px; object-fit: cover; border-radius: 10px; flex-shrink: 0; border: 1px solid #B7E4C7; background: #D8F3DC; }
+.pocket-title { font-size: 17px; font-weight: bold; color: #1B4332; }
+.pocket-status { font-size: 12px; font-weight: bold; padding: 5px 11px; border-radius: 12px; background: #fff; color: #475569; white-space: nowrap; }
+.pocket-status.passed { background: #2D6A4F; color: #fff; }
+.pocket-body { display: none; padding: 22px; border-top: 1px solid #CBD5E1; }
+.pocket.open .pocket-body { display: block; animation: fadeSlideUp 0.32s ease-out; }
+
+.article-photo { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; margin-bottom: 18px; border: 1px solid #CBD5E1; background: #EBF5EF; }
+.article-prose p { margin-bottom: 12px; color: #334155; }
+
+.mini-widget {
+position: relative;
+overflow: hidden;
+background: linear-gradient(180deg, #F8FAFC 0%, #EEF7F2 100%);
+border: 1px solid #B7E4C7;
+border-left: 4px solid #2D6A4F;
+border-radius: 14px;
+padding: 16px;
+margin: 18px 0;
+box-shadow: 0 3px 10px rgba(27, 67, 50, 0.05);
+}
+.mini-widget.sun-flash { animation: sunFlash 0.75s ease; }
+.mini-widget-title { font-weight: bold; color: #1B4332; margin-bottom: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; }
+.slider-row input[type="range"] { flex: 1; accent-color: #2D6A4F; cursor: pointer; height: 7px; }
+.slider-badge { background: #1B4332; color: #D8F3DC; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; min-width: 72px; text-align: center; }
+.meter-track { width: 100%; height: 10px; background: #DCF0E4; border-radius: 999px; overflow: hidden; margin-top: 8px; border: 1px solid #B7E4C7; }
+.meter-fill { height: 100%; width: 50%; background: #40916C; border-radius: 999px; transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.32s ease; }
+
+.fun-stage {
+display: flex;
+align-items: center;
+gap: 16px;
+flex-wrap: wrap;
+background: #fff;
+border: 1px solid #D8F3DC;
+border-radius: 12px;
+padding: 12px 14px;
+margin-bottom: 10px;
+}
+.mini-plant-actor {
+font-size: 36px;
+line-height: 1;
+display: inline-block;
+transition: transform 0.25s ease;
+}
+.mini-plant-actor.dancing { animation: sproutDance 0.75s ease; }
+.fun-actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.fx-particle {
+position: absolute;
+pointer-events: none;
+font-size: 18px;
+z-index: 5;
+}
+.fx-drop { animation: dropFall 0.85s ease-in forwards; }
+.fx-leaf { animation: leafGust 0.95s ease-out forwards; }
+
+.mini-out { margin-top: 10px; font-size: 14px; color: #0F172A; background: #fff; padding: 10px 13px; border-radius: 10px; border: 1px solid #CBD5E1; animation: widgetPop 0.28s ease-out; }
+
+.quiz-box { margin-top: 20px; padding-top: 18px; border-top: 2px dashed #CBD5E1; }
+.quiz-box h4 { color: #1B4332; font-size: 16px; margin-bottom: 12px; }
+.q-card { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 13px; margin-bottom: 14px; }
+.q-text { font-weight: bold; margin-bottom: 8px; color: #0F172A; }
+.opt-item { display: block; margin: 5px 0; cursor: pointer; font-size: 14px; }
+.opt-item input { margin-right: 7px; }
+.q-result { margin-top: 12px; padding: 12px 14px; border-radius: 10px; display: none; font-size: 14px; }
+.q-result.ok { display: block; background: #D8F3DC; color: #1B4332; border: 1px solid #52B788; animation: fadeSlideUp 0.28s ease-out; }
+.q-result.err { display: block; background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; animation: fadeSlideUp 0.28s ease-out; }
+
+.top-bar-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.t-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid #CBD5E1; background: #F8FAFC; margin-bottom: 10px; }
+.t-row.done { background: #D8F3DC; border-color: #74C69D; }
+.t-row.done .t-label { text-decoration: line-through; color: #1B4332; }
+.t-left { display: flex; align-items: center; gap: 12px; cursor: default; flex: 1; }
+.pill-hint { background: #E2E8F0; color: #334155; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; }
+
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+.ach-card { border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 12px; padding: 12px 14px; }
+.ach-card.unlocked { background: #D8F3DC; border-color: #52B788; }
+.ach-title { font-weight: bold; color: #1B4332; font-size: 14px; }
+.ach-desc { font-size: 12px; color: #475569; margin-top: 4px; }
+
+label { display: block; font-weight: bold; margin: 10px 0 5px; color: #1B4332; }
+input[type="text"], textarea { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 15px; font-family: Arial, Helvetica, sans-serif; }
+textarea { min-height: 90px; resize: vertical; }
+
+footer { background: #1B4332; color: #fff; text-align: center; padding: 18px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div id="introSplash" aria-hidden="true">
+<div class="sprout-stage">
+<div class="leaf-left"></div>
+<div class="leaf-right"></div>
+<div class="stem-line"></div>
+<div class="soil-bar"></div>
+</div>
+<div class="splash-logo-box">
+<div class="logo-mark" style="width:44px; height:44px; font-size:20px;">GT</div>
+<div class="logo-text-wrap">
+<span class="logo-name" style="font-size:23px;">GreenTeen</span>
+<span class="logo-tag">Садоводство • Экология • Ландшафт</span>
+</div>
+</div>
+<div class="splash-sub">Индивидуальный проект за 9 класс • Матвей Подузов • Школа № 136</div>
+</div>
+
+<header>
+<div class="nav-bar">
+<div class="brand" onclick="goPage('home')" title="На главную">
+<div class="logo-mark">GT</div>
+<div class="logo-text-wrap">
+<span class="logo-name">GreenTeen</span>
+<span class="logo-tag">9 класс • Школа № 136</span>
+</div>
+</div>
+<div class="menu">
+<button class="nav-link active" id="nav-home" onclick="goPage('home')">Главная</button>
+<button class="nav-link" id="nav-articles" onclick="goPage('articles')">Статьи и тесты</button>
+<button class="nav-link" id="nav-tracker" onclick="goPage('tracker')">Трекер дня</button>
+<button class="nav-link" id="nav-suggest" onclick="goPage('suggest')">Предложить тему</button>
+</div>
+<div class="xp-pill" id="xpBadge">⚡ Всего: 0 XP</div>
+</div>
+</header>
+
+<button type="button" class="edge-nav-btn prev" id="prevTabBtn" onclick="stepPage(-1)" title="Предыдущая вкладка" aria-label="Предыдущая вкладка">◀</button>
+<button type="button" class="edge-nav-btn next" id="nextTabBtn" onclick="stepPage(1)" title="Следующая вкладка" aria-label="Следующая вкладка">▶</button>
+
+<main>
+<section class="page active" id="page-home">
+<div class="hero">
+<div class="hero-content">
+<h1>Я не умею сажать сады, но могу о них рассказать!</h1>
+</div>
+<img
+class="hero-photo"
+src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcSoMNlw1_UVO0vqxh4ifVsGr1zQqn1XbRPmYen_SeUA3uNmPvsPltVzo40L-xskJQKFfP56qh8AF7UNbfA"
+alt="Ландшафтный сад с растениями и дорожкой"
+onerror="handlePhotoFallback(this, 0)"
+>
+</div>
+
+<div class="about-project">
+<img
+class="about-photo"
+src="https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcQZR6lWsloUL1Zni1S9i9tpWRxaNACMALyNErTwm1eQOjv9a1IGPFi2ypnD3XaWchzepvEX9r2ShpWxi2o"
+alt="Ботанический сад и зелёные аллеи"
+onerror="handlePhotoFallback(this, 1)"
+>
+<div class="about-text">
+<div class="tag">О проекте</div>
+<h2>Индивидуальный проект за 9 класс</h2>
+<p>
+Меня зовут <strong>Матвей Подузов</strong>, я учусь в <strong>школе № 136</strong>, и этот сайт — продукт моего индивидуального проекта за <strong>9 класс</strong>.
+</p>
+<p>
+Цель проекта — познакомить школьников с садоводством, экологией и ландшафтной архитектурой через наглядные статьи и ежедневный игровой трекер. В материалах собраны примеры ревитализации территорий в Канаде, работа ландшафтных агентств России, основы ботаники и почвоведения.
+</p>
+</div>
+</div>
+
+<h2 class="section-heading">Фотолента тем проекта</h2>
+<div class="gallery-grid">
+<div class="gallery-card">
+<img src="https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcSoMNlw1_UVO0vqxh4ifVsGr1zQqn1XbRPmYen_SeUA3uNmPvsPltVzo40L-xskJQKFfP56qh8AF7UNbfA" alt="Ландшафтные посадки" onerror="handlePhotoFallback(this, 0)">
+<div class="gallery-caption">Ландшафтные пространства и парки</div>
+</div>
+<div class="gallery-card">
+<img src="https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcQZR6lWsloUL1Zni1S9i9tpWRxaNACMALyNErTwm1eQOjv9a1IGPFi2ypnD3XaWchzepvEX9r2ShpWxi2o" alt="Ботанический сад" onerror="handlePhotoFallback(this, 1)">
+<div class="gallery-caption">Ботаническое разнообразие и уход</div>
+</div>
+<div class="gallery-card">
+<img src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSlVokrGCI3RkuKrmnsLUODOORD2szug-Z_XnveiOJi_LEBbxJspDbu4Z7ddVp3bYvkF9VvhjXOx0jpsTU" alt="Молодые всходы и микрозелень" onerror="handlePhotoFallback(this, 2)">
+<div class="gallery-caption">Всходы, рассада и зелень</div>
+</div>
+<div class="gallery-card">
+<img src="https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcRa5OmphG6J5yn7afhVQrVmMPFun7k336VYDb-35GWRAUnSS5g9eAJH_3Zqi6m8gPAcgggClcTXf3JV9ZI" alt="Плодородная почва и компост" onerror="handlePhotoFallback(this, 3)">
+<div class="gallery-caption">Почва, органика и экология</div>
+</div>
+</div>
+
+<h2 class="section-heading">Весь функционал сайта</h2>
+
+<div class="grid-4">
+<div class="feature-box">
+<div class="feature-ico">📚</div>
+<div class="feature-title">Ежедневная Лента Чтения</div>
+</div>
+<div class="feature-box">
+<div class="feature-ico">🎛️</div>
+<div class="feature-title">Ползунки и Весёлые Кнопки</div>
+</div>
+<div class="feature-box">
+<div class="feature-ico">📝</div>
+<div class="feature-title">Тесты по Статьям</div>
+</div>
+<div class="feature-box">
+<div class="feature-ico">✅</div>
+<div class="feature-title">Умный Трекер Дня</div>
+</div>
+</div>
+
+<div class="grid-4">
+<div class="feature-box">
+<div class="feature-ico">⚡</div>
+<div class="feature-title">Опыт и Звания</div>
+</div>
+<div class="feature-box">
+<div class="feature-ico">🔥</div>
+<div class="feature-title">Стрик Дней Подряд</div>
+</div>
+<div class="feature-box">
+<div class="feature-ico">🏅</div>
+<div class="feature-title">Система Достижений</div>
+</div>
+<div class="feature-box">
+<div class="feature-ico">✉️</div>
+<div class="feature-title">Предложение Тем</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="page-articles">
+<div class="card" style="margin-bottom: 20px;">
+<img
+class="section-banner-photo"
+src="https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcQZR6lWsloUL1Zni1S9i9tpWRxaNACMALyNErTwm1eQOjv9a1IGPFi2ypnD3XaWchzepvEX9r2ShpWxi2o"
+alt="Зелёный сад и дорожка"
+onerror="handlePhotoFallback(this, 1)"
+>
+<div class="top-bar-flex">
+<div>
+<h2 id="articlesDayHeading">Статьи сегодняшнего дня</h2>
+<p id="articlesDaySub" style="color:#64748B; font-size:14px;"></p>
+</div>
+<button class="btn-sm" onclick="nextDay()">⏭ Следующий день</button>
+</div>
+</div>
+<div id="todayArticlesList"></div>
+</section>
+
+<section class="page" id="page-tracker">
+<div class="card" style="margin-bottom: 20px;">
+<img
+class="section-banner-photo"
+src="https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSlVokrGCI3RkuKrmnsLUODOORD2szug-Z_XnveiOJi_LEBbxJspDbu4Z7ddVp3bYvkF9VvhjXOx0jpsTU"
+alt="Молодые побеги и рассада"
+onerror="handlePhotoFallback(this, 2)"
+>
+<div class="top-bar-flex">
+<div>
+<h2 id="trackerTitle">Трекер дня</h2>
+<p id="trackerMeta" style="color:#64748B; font-size:14px;"></p>
+</div>
+<button class="btn-sm" onclick="nextDay()">⏭ Следующий день</button>
+</div>
+
+<div class="stats-strip">
+<div class="stat-box streak-box">
+<div class="stat-label">Стрик дней подряд</div>
+<div class="stat-val" id="streakValue">🔥 0 дн.</div>
+<div class="stat-note" id="streakNote">Выполни хотя бы 1 задание за день</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">Накопленный опыт</div>
+<div class="stat-val" id="totalXpValue">⚡ 0 XP</div>
+<div class="stat-note">Сохраняется между всеми днями</div>
+</div>
+<div class="stat-box">
+<div class="stat-label">Текущее звание</div>
+<div class="stat-val" id="currentRankValue">Росток</div>
+<div class="stat-note" id="nextRankNote">Зависит от общего опыта</div>
+</div>
+</div>
+
+<div id="trackerRows"></div>
+</div>
+
+<div class="card">
+<h3>Достижения (дают дополнительный опыт)</h3>
+<p style="color:#64748B; font-size:14px;">Открываются автоматически за серию дней и активность в разделах сайта.</p>
+<div class="ach-grid" id="achievementsList"></div>
+</div>
+</section>
+
+<section class="page" id="page-suggest">
+<div class="card" style="max-width: 720px; margin: 0 auto;">
+<img
+class="section-banner-photo"
+src="https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcRa5OmphG6J5yn7afhVQrVmMPFun7k336VYDb-35GWRAUnSS5g9eAJH_3Zqi6m8gPAcgggClcTXf3JV9ZI"
+alt="Почва и природные материалы"
+onerror="handlePhotoFallback(this, 3)"
+>
+<div class="tag">Обратная связь</div>
+<h2>Предложить тему для статьи</h2>
+<p style="color:#64748B; font-size:14px; margin-bottom:12px;">
+Напиши тему статьи — она отправится напрямую на почту автора проекта. Вводить свою почту не нужно.
+</p>
+
+<label for="topicTitleInput">Название или краткая суть темы:</label>
+<input type="text" id="topicTitleInput" placeholder="Например: Как устроены вертикальные сады в школах">
+
+<label for="topicNotesInput">Почему эта тема интересна или какие вопросы разобрать (необязательно):</label>
+<textarea id="topicNotesInput" placeholder="Например: какие растения подходят, уход, примеры проектов..."></textarea>
+
+<div style="margin-top: 14px;">
+<button class="btn" id="sendTopicBtn" type="button" onclick="sendTopicSuggestion()">Отправить тему</button>
+</div>
+
+<div id="suggestStatus" class="q-result" style="margin-top: 14px;"></div>
+</div>
+</section>
+</main>
+
+<footer>
+GreenTeen — Итоговый проект за 9 класс • Матвей Подузов, школа № 136
+</footer>
+
+<script src="./articles.js"></script>
+<script>
+var ARTICLES = Array.isArray(window.ARTICLES) ? window.ARTICLES : [];
+var RECIPIENT_EMAIL = "poduzovmatvei@gmail.com";
+var FORM_SUBMIT_AJAX_URL = "https://formsubmit.co/ajax/" + RECIPIENT_EMAIL;
+var PAGES_ORDER = ["home", "articles", "tracker", "suggest"];
+var currentPageId = "home";
+var dayShift = 0;
+var lastDisplayedXp = 0;
+
+var PHOTO_POOL = [
+"https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcSoMNlw1_UVO0vqxh4ifVsGr1zQqn1XbRPmYen_SeUA3uNmPvsPltVzo40L-xskJQKFfP56qh8AF7UNbfA",
+"https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcQZR6lWsloUL1Zni1S9i9tpWRxaNACMALyNErTwm1eQOjv9a1IGPFi2ypnD3XaWchzepvEX9r2ShpWxi2o",
+"https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSlVokrGCI3RkuKrmnsLUODOORD2szug-Z_XnveiOJi_LEBbxJspDbu4Z7ddVp3bYvkF9VvhjXOx0jpsTU",
+"https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcRa5OmphG6J5yn7afhVQrVmMPFun7k336VYDb-35GWRAUnSS5g9eAJH_3Zqi6m8gPAcgggClcTXf3JV9ZI",
+"https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcQ5ATNUDdfmymiQpcAI8ezllG_syfObpmUwyJjorqCDEyH159GB64yySMEz1vw0GQme49A5bu5ibs5BMjU",
+"https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSgRQLqZ8sbv44WD5BfuZaS-MnLC38tDH33LTwni5zv3j2OMnImV0mnQbptevH7YDJIRThdKwDRADwqr9g",
+"https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcQRU2HWOrnk_ygm5TVVFXgu2rV1OdAaoMvKVoUVELm-G--uD1SUo5rpqgX5NHbeKJJVyHO4CggxRRVk5lE",
+"https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1558449028-b53a39d100fc?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1470058869958-2a77ade41c02?auto=format&fit=crop&w=900&q=80",
+"https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80"
+];
+
+function getArticleIndex(art) {
+var idx = ARTICLES.findIndex(function(item) { return item.id === art.id; });
+return idx !== -1 ? idx : 0;
+}
+
+function getArticlePhotoInfo(art, fallbackIdx) {
+var idx = ARTICLES.length ? getArticleIndex(art) : (fallbackIdx || 0);
+return {
+url: PHOTO_POOL[idx % PHOTO_POOL.length],
+idx: idx % PHOTO_POOL.length
+};
+}
+
+function handlePhotoFallback(imgEl, idx) {
+var nextIdx = ((idx || 0) + 1) % PHOTO_POOL.length;
+if (!imgEl.dataset.retryCount) imgEl.dataset.retryCount = "0";
+var retries = parseInt(imgEl.dataset.retryCount, 10);
+if (retries < 3) {
+imgEl.dataset.retryCount = String(retries + 1);
+imgEl.src = PHOTO_POOL[(nextIdx + retries) % PHOTO_POOL.length];
+} else {
+imgEl.style.display = "none";
+}
+}
+
+var RANKS = [
+{ minXp: 0, title: "Росток" },
+{ minXp: 150, title: "Любитель рассады" },
+{ minXp: 400, title: "Юный ботаник" },
+{ minXp: 800, title: "Мастер грядок" },
+{ minXp: 1400, title: "Ландшафтный исследователь" },
+{ minXp: 2200, title: "Хранитель зелёного города" }
+];
+
+var ACHIEVEMENTS = [
+{ id: "first_quiz", title: "Знаток статей", desc: "Пройти хотя бы один тест по статье", xp: 50 },
+{ id: "first_widget", title: "Исследователь интерактива", desc: "Использовать интерактивный блок внутри статьи", xp: 40 },
+{ id: "first_tool", title: "Навигатор разделов", desc: "Открыть разные разделы сайта или изучить трекер", xp: 40 },
+{ id: "streak_3", title: "Трое суток в ритме", desc: "Удержать стрик 3 дня подряд", xp: 120 },
+{ id: "streak_7", title: "Неделя с GreenTeen", desc: "Удержать стрик 7 дней подряд", xp: 260 },
+{ id: "topic_sent", title: "Соавтор идей", desc: "Отправить предложение новой темы", xp: 70 }
+];
+
+function getShuffledQuestion(artId, qIndex, questionObj) {
+var seedStr = String(artId) + "_" + String(qIndex);
+var seed = 0;
+for (var s = 0; s < seedStr.length; s++) {
+seed = (seed * 31 + seedStr.charCodeAt(s)) % 100000;
+}
+
+var entries = questionObj.opts.map(function(optText, origIdx) {
+return {
+text: optText,
+isCorrect: origIdx === questionObj.ans
+};
+});
+
+for (var i = entries.length - 1; i > 0; i--) {
+seed = (seed * 1103515245 + 12345) % 2147483648;
+var j = seed % (i + 1);
+var tmp = entries[i];
+entries[i] = entries[j];
+entries[j] = tmp;
+}
+
+var newAnsIndex = entries.findIndex(function(e) { return e.isCorrect; });
+return {
+text: questionObj.text,
+opts: entries.map(function(e) { return e.text; }),
+ans: newAnsIndex
+};
+}
+
+function runIntroAnimation() {
+var splash = document.getElementById('introSplash');
+if (!splash) return;
+splash.classList.remove('hide');
+setTimeout(function() {
+splash.classList.add('hide');
+}, 1750);
+}
+
+function markSectionExplored() {
+var store = getStore();
+var rec = ensureDayRecord(store, getDayKey());
+if (!rec.toolUsed) {
+rec.toolUsed = true;
+saveStore(store);
+renderAll();
+}
+}
+
+function updateEdgeButtons() {
+var curIdx = PAGES_ORDER.indexOf(currentPageId);
+var prevBtn = document.getElementById('prevTabBtn');
+var nextBtn = document.getElementById('nextTabBtn');
+if (prevBtn) {
+prevBtn.style.opacity = curIdx > 0 ? "1" : "0.35";
+prevBtn.disabled = curIdx <= 0;
+}
+if (nextBtn) {
+nextBtn.style.opacity = curIdx < PAGES_ORDER.length - 1 ? "1" : "0.35";
+nextBtn.disabled = curIdx >= PAGES_ORDER.length - 1;
+}
+}
+
+function stepPage(delta) {
+var curIdx = PAGES_ORDER.indexOf(currentPageId);
+var nextIdx = curIdx + delta;
+if (nextIdx < 0 || nextIdx >= PAGES_ORDER.length) return;
+goPage(PAGES_ORDER[nextIdx], delta < 0 ? 'left' : 'right');
+}
+
+function goPage(p, direction) {
+if (PAGES_ORDER.indexOf(p) === -1) return;
+var oldIdx = PAGES_ORDER.indexOf(currentPageId);
+var newIdx = PAGES_ORDER.indexOf(p);
+var dir = direction || (newIdx < oldIdx ? 'left' : 'right');
+
+currentPageId = p;
+
+var allP = document.querySelectorAll('.page');
+for (var i = 0; i < allP.length; i++) {
+allP[i].classList.remove('active');
+allP[i].classList.remove('slide-left');
+}
+
+var nextPage = document.getElementById('page-' + p);
+if (dir === 'left') nextPage.classList.add('slide-left');
+void nextPage.offsetWidth;
+nextPage.classList.add('active');
+
+var allN = document.querySelectorAll('.nav-link');
+for (var j = 0; j < allN.length; j++) allN[j].classList.remove('active');
+var curN = document.getElementById('nav-' + p);
+if (curN) curN.classList.add('active');
+
+updateEdgeButtons();
+window.scrollTo({ top: 0, behavior: 'smooth' });
+
+if (p === 'tracker' || p === 'suggest') {
+markSectionExplored();
+}
+}
+
+function getDayKeyForShift(shift) {
+var d = new Date();
+d.setDate(d.getDate() + shift);
+var y = d.getFullYear();
+var m = String(d.getMonth() + 1).padStart(2, '0');
+var day = String(d.getDate()).padStart(2, '0');
+return y + "-" + m + "-" + day;
+}
+
+function getDayKey() {
+return getDayKeyForShift(dayShift);
+}
+
+function getDayLabel() {
+var d = new Date();
+d.setDate(d.getDate() + dayShift);
+return d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function getDayNumericSeed() {
+var parts = getDayKey().split('-');
+return parseInt(parts[0], 10) * 372 + parseInt(parts[1], 10) * 31 + parseInt(parts[2], 10);
+}
+
+function getStore() {
+var raw = localStorage.getItem("greenteen_store_v16");
+if (raw) return JSON.parse(raw);
+var init = {
+baseXp: 0,
+unlockedAchievements: [],
+days: {}
+};
+localStorage.setItem("greenteen_store_v16", JSON.stringify(init));
+return init;
+}
+
+function saveStore(store) {
+localStorage.setItem("greenteen_store_v16", JSON.stringify(store));
+}
+
+function ensureDayRecord(store, key) {
+if (!store.days[key]) {
+var parts = key.split('-');
+var seed = parseInt(parts[0], 10) * 372 + parseInt(parts[1], 10) * 31 + parseInt(parts[2], 10);
+store.days[key] = {
+testDone: false,
+passedArticleIds: [],
+widgetUsed: false,
+toolUsed: false,
+awardedTaskXp: 0,
+variant: seed % 2
+};
+}
+return store.days[key];
+}
+
+function isAnyTaskDoneInDay(dayRec) {
+return Boolean(dayRec.testDone || dayRec.widgetUsed || dayRec.toolUsed);
+}
+
+function getDayTasksDefinition(dayRec) {
+return [
+{
+id: "auto_test",
+text: "Пройти тест (3 вопроса) по любой статье дня",
+hint: "Авто: тест сдан",
+xp: 80,
+done: Boolean(dayRec.testDone)
+},
+{
+id: "auto_widget",
+text: "Воспользоваться интерактивным блоком внутри статьи",
+hint: "Авто: интерактив",
+xp: 40,
+done: Boolean(dayRec.widgetUsed)
+},
+{
+id: "auto_tool",
+text: "Открыть раздел «Трекер дня» или «Предложить тему»",
+hint: "Авто: активность",
+xp: 50,
+done: Boolean(dayRec.toolUsed)
+}
+];
+}
+
+function computeStreak(store, curShift) {
+var streak = 0;
+var curKey = getDayKeyForShift(curShift);
+var curRec = ensureDayRecord(store, curKey);
+var startOffset = isAnyTaskDoneInDay(curRec) ? 0 : -1;
+
+for (var offset = startOffset; ; offset--) {
+var k = getDayKeyForShift(curShift + offset);
+var rec = store.days[k];
+if (rec && isAnyTaskDoneInDay(rec)) {
+streak++;
+} else {
+break;
+}
+}
+return streak;
+}
+
+function recalculateState(store) {
+var curKey = getDayKey();
+var curRec = ensureDayRecord(store, curKey);
+var tasks = getDayTasksDefinition(curRec);
+
+var newTaskXp = 0;
+for (var i = 0; i < tasks.length; i++) {
+if (tasks[i].done) newTaskXp += tasks[i].xp;
+}
+
+var diff = newTaskXp - (curRec.awardedTaskXp || 0);
+store.baseXp = Math.max(0, (store.baseXp || 0) + diff);
+curRec.awardedTaskXp = newTaskXp;
+
+var streak = computeStreak(store, dayShift);
+
+function grantAchievement(achId) {
+if (store.unlockedAchievements.indexOf(achId) === -1) {
+var found = ACHIEVEMENTS.find(function(a) { return a.id === achId; });
+if (found) {
+store.unlockedAchievements.push(achId);
+store.baseXp += found.xp;
+}
+}
+}
+
+if (curRec.testDone || store.unlockedAchievements.indexOf("first_quiz") !== -1) grantAchievement("first_quiz");
+if (curRec.widgetUsed || store.unlockedAchievements.indexOf("first_widget") !== -1) grantAchievement("first_widget");
+if (curRec.toolUsed || store.unlockedAchievements.indexOf("first_tool") !== -1) grantAchievement("first_tool");
+if (streak >= 3) grantAchievement("streak_3");
+if (streak >= 7) grantAchievement("streak_7");
+
+saveStore(store);
+return { streak: streak, totalXp: store.baseXp, dayRec: curRec, tasks: tasks };
+}
+
+function nextDay() {
+dayShift++;
+renderAll();
+}
+
+function getTodayArticles() {
+if (!ARTICLES.length) return [];
+var seed = getDayNumericSeed();
+var start = (seed * 3) % ARTICLES.length;
+var res = [];
+for (var i = 0; i < 3; i++) {
+res.push(ARTICLES[(start + i) % ARTICLES.length]);
+}
+return res;
+}
+
+function markWidgetUsed() {
+var store = getStore();
+var rec = ensureDayRecord(store, getDayKey());
+if (!rec.widgetUsed) {
+rec.widgetUsed = true;
+saveStore(store);
+renderAll();
+}
+}
+
+var SLIDER_CONFIGS = [
+{
+label: "Влажность почвы",
+unit: "%",
+min: 0,
+max: 100,
+val: 55,
+describe: function(v) {
+if (v < 30) return { pct: v, color: "#F59E0B", txt: "Сухо (" + v + "%) — почва жаждет влаги." };
+if (v <= 75) return { pct: v, color: "#2D6A4F", txt: "Комфортно (" + v + "%) — корни дышат и пьют." };
+return { pct: v, color: "#0284C7", txt: "Сыро (" + v + "%) — нужен дренаж." };
+}
+},
+{
+label: "Температура воздуха",
+unit: "°C",
+min: 0,
+max: 40,
+val: 22,
+describe: function(v) {
+var pct = Math.round((v / 40) * 100);
+if (v < 12) return { pct: pct, color: "#38BDF8", txt: "Прохладно (" + v + "°C) — рост замедлен." };
+if (v <= 26) return { pct: pct, color: "#40916C", txt: "Приятное тепло (" + v + "°C) — активный рост." };
+return { pct: pct, color: "#EF4444", txt: "Жарко (" + v + "°C) — выше испарение." };
+}
+},
+{
+label: "Толщина слоя мульчи",
+unit: " см",
+min: 0,
+max: 15,
+val: 6,
+describe: function(v) {
+var pct = Math.round((v / 15) * 100);
+if (v < 3) return { pct: pct, color: "#A3E635", txt: "Тонкий слой (" + v + " см) — удерживает мало влаги." };
+if (v <= 9) return { pct: pct, color: "#2D6A4F", txt: "Отличный слой (" + v + " см) — защищает от сорняков." };
+return { pct: pct, color: "#78350F", txt: "Толстый слой (" + v + " см) — не присыпайте вплотную к стеблю." };
+}
+},
+{
+label: "Доля теневой зоны",
+unit: "%",
+min: 0,
+max: 100,
+val: 40,
+describe: function(v) {
+if (v < 25) return { pct: v, color: "#FACC15", txt: "Солнечно (" + v + "%) — для светолюбивых культур." };
+if (v <= 70) return { pct: v, color: "#52B788", txt: "Полутень (" + v + "%) — мягкий свет для сада." };
+return { pct: v, color: "#475569", txt: "Глубокая тень (" + v + "%) — для теневыносливых трав." };
+}
+},
+{
+label: "Ширина прогулочной тропы",
+unit: " м",
+min: 1,
+max: 5,
+val: 2,
+describe: function(v) {
+var pct = Math.round(((v - 1) / 4) * 100);
+if (v <= 1) return { pct: pct, color: "#84CC16", txt: "Узкая тропка (" + v + " м) — для одного человека." };
+if (v <= 3) return { pct: pct, color: "#2D6A4F", txt: "Удобная дорожка (" + v + " м) — можно разминуться вдвоём." };
+return { pct: pct, color: "#1B4332", txt: "Широкая аллея (" + v + " м) — для активного потока гостей." };
+}
+}
+];
+
+var FUN_SETS = [
+{
+title: "Весёлые кнопки ухода за ростком",
+actor: "🌱",
+buttons: [
+{ id: "b1", label: "💧 Плюхнуть дождик", fx: "water", actorAfter: "🌿", msg: "Капли воды упали на росток — он стал бодрым и зелёным!" },
+{ id: "b2", label: "🍃 Подуть ветерком", fx: "wind", actorAfter: "🌱", msg: "Лёгкий ветерок пронёс листочки по воздуху!" },
+{ id: "b3", label: "💃 Танец листа", fx: "dance", actorAfter: "🌱", msg: "Росток закружился в весёлом танце!" }
+]
+},
+{
+title: "Весёлые кнопки солнечного сада",
+actor: "🌻",
+buttons: [
+{ id: "b1", label: "☀️ Зажечь солнце", fx: "sun", actorAfter: "🌻", msg: "Карточка засияла тёплым светом, как летний день!" },
+{ id: "b2", label: "🐝 Призвать пчёлку", fx: "dance", actorAfter: "🐝", msg: "Вжух-жуж! Цветочный патруль проверил клумбу!" },
+{ id: "b3", label: "💦 Освежить лепестки", fx: "water", actorAfter: "🌸", msg: "Прохладные брызги освежили цветник!" }
+]
+},
+{
+title: "Весёлые кнопки лесного настроения",
+actor: "🌲",
+buttons: [
+{ id: "b1", label: "🍂 Листопад-вжух", fx: "wind", actorAfter: "🍁", msg: "Озорные листья пролетели над поляной!" },
+{ id: "b2", label: "✨ Лесная искра", fx: "sun", actorAfter: "✨", msg: "Волшебное сияние пробежало по лесной опушке!" },
+{ id: "b3", label: "🕺 Прыжок ёлочки", fx: "dance", actorAfter: "🌲", msg: "Ёлочка подпрыгнула в такт лесному ритму!" }
+]
+},
+{
+title: "Весёлые кнопки ботанической лаборатории",
+actor: "🧪",
+buttons: [
+{ id: "b1", label: "🌈 Радужный всплеск", fx: "sun", actorAfter: "🌈", msg: "Эксперимент удался — блок озарился светом!" },
+{ id: "b2", label: "💧 Капля опыта", fx: "water", actorAfter: "🫧", msg: "Пузырьки и капли устроили мини-опыт!" },
+{ id: "b3", label: "🌀 Вихрь колбы", fx: "wind", actorAfter: "🧪", msg: "Лёгкий вихрь пронёс зелёные листочки!" }
+]
+},
+{
+title: "Весёлые кнопки городского парка",
+actor: "🌳",
+buttons: [
+{ id: "b1", label: "🪁 Запустить ветер", fx: "wind", actorAfter: "🪁", msg: "Порыв ветра унёс листочки через весь парк!" },
+{ id: "b2", label: "🌞 Парковое солнце", fx: "sun", actorAfter: "☀️", msg: "Тёплый луч согрел аллею и скамейки!" },
+{ id: "b3", label: "🎉 Праздник кроны", fx: "dance", actorAfter: "🌳", msg: "Крона дерева радостно качнулась!" }
+]
+}
+];
+
+function getSliderForArticle(art) {
+var idx = Math.floor(getArticleIndex(art) / 2);
+return SLIDER_CONFIGS[idx % SLIDER_CONFIGS.length];
+}
+
+function getFunSetForArticle(art) {
+var idx = Math.floor(getArticleIndex(art) / 2);
+return FUN_SETS[idx % FUN_SETS.length];
+}
+
+function renderWidgetHtml(art) {
+var artIdx = getArticleIndex(art);
+var useSlider = (artIdx % 2 === 0);
+
+if (useSlider) {
+var prof = getSliderForArticle(art);
+var initDesc = prof.describe(prof.val);
+return '<div class="mini-widget" id="mw-' + art.id + '">' +
+'<div class="mini-widget-title">' +
+'<span>🎚️ Ползунок: ' + prof.label + '</span>' +
+'<span class="slider-badge" id="sbadge-' + art.id + '">' + prof.val + prof.unit + '</span>' +
+'</div>' +
+'<div class="slider-row">' +
+'<span style="font-size:12px; color:#475569;">' + prof.min + prof.unit + '</span>' +
+'<input type="range" id="sr-' + art.id + '" min="' + prof.min + '" max="' + prof.max + '" value="' + prof.val + '" oninput="updateArticleSlider(\'' + art.id + '\')">' +
+'<span style="font-size:12px; color:#475569;">' + prof.max + prof.unit + '</span>' +
+'</div>' +
+'<div class="meter-track"><div class="meter-fill" id="smeter-' + art.id + '" style="width:' + initDesc.pct + '%; background:' + initDesc.color + ';"></div></div>' +
+'<div class="mini-out" id="w-' + art.id + '">' + initDesc.txt + '</div>' +
+'</div>';
+}
+
+var funSet = getFunSetForArticle(art);
+var btnsHtml = '';
+for (var b = 0; b < funSet.buttons.length; b++) {
+var btnObj = funSet.buttons[b];
+btnsHtml += '<button type="button" class="btn-fun" id="fb-' + art.id + '-' + b + '" onclick="runFunEffect(\'' + art.id + '\',' + b + ')">' + btnObj.label + '</button>';
+}
+
+return '<div class="mini-widget" id="mw-' + art.id + '">' +
+'<div class="mini-widget-title"><span>🎉 ' + funSet.title + '</span></div>' +
+'<div class="fun-stage">' +
+'<div class="mini-plant-actor" id="actor-' + art.id + '">' + funSet.actor + '</div>' +
+'<div class="fun-actions-row">' + btnsHtml + '</div>' +
+'</div>' +
+'<div class="mini-out" id="w-' + art.id + '">Нажми любую кнопку, чтобы запустить анимацию!</div>' +
+'</div>';
+}
+
+function updateArticleSlider(artId) {
+var slider = document.getElementById('sr-' + artId);
+var art = ARTICLES.find(function(a) { return a.id === artId; });
+if (!slider || !art) return;
+var val = parseInt(slider.value, 10);
+var prof = getSliderForArticle(art);
+var desc = prof.describe(val);
+
+document.getElementById('sbadge-' + artId).innerText = val + prof.unit;
+var meter = document.getElementById('smeter-' + artId);
+meter.style.width = desc.pct + '%';
+meter.style.background = desc.color;
+
+var out = document.getElementById('w-' + artId);
+out.style.animation = 'none';
+void out.offsetWidth;
+out.style.animation = 'widgetPop 0.25s ease-out';
+out.innerText = desc.txt;
+
+markWidgetUsed();
+}
+
+function spawnParticles(box, symbol, cls, count, isDrop) {
+for (var i = 0; i < count; i++) {
+var p = document.createElement('span');
+p.className = 'fx-particle ' + cls;
+p.innerText = symbol;
+if (isDrop) {
+p.style.left = (20 + Math.random() * 65) + '%';
+p.style.top = (6 + Math.random() * 14) + 'px';
+p.style.animationDelay = (i * 0.09) + 's';
+} else {
+p.style.left = '12px';
+p.style.top = (28 + Math.random() * 45) + 'px';
+p.style.animationDelay = (i * 0.11) + 's';
+}
+box.appendChild(p);
+setTimeout((function(node) {
+return function() { if (node && node.parentNode) node.parentNode.removeChild(node); };
+})(p), 1050);
+}
+}
+
+function runFunEffect(artId, btnIdx) {
+var art = ARTICLES.find(function(a) { return a.id === artId; });
+if (!art) return;
+var funSet = getFunSetForArticle(art);
+var btnObj = funSet.buttons[btnIdx] || funSet.buttons[0];
+
+var box = document.getElementById('mw-' + artId);
+var actor = document.getElementById('actor-' + artId);
+var out = document.getElementById('w-' + artId);
+var btn = document.getElementById('fb-' + artId + '-' + btnIdx);
+
+if (btn) {
+btn.classList.remove('popping');
+void btn.offsetWidth;
+btn.classList.add('popping');
+}
+
+if (btnObj.fx === "water") {
+if (box) spawnParticles(box, "💧", "fx-drop", 6, true);
+if (actor) {
+actor.innerText = btnObj.actorAfter;
+actor.style.transform = "scale(1.15)";
+setTimeout(function() { actor.style.transform = "scale(1)"; }, 500);
+}
+} else if (btnObj.fx === "wind") {
+if (box) spawnParticles(box, "🍃", "fx-leaf", 5, false);
+if (actor) {
+actor.innerText = btnObj.actorAfter;
+actor.classList.remove('dancing');
+void actor.offsetWidth;
+actor.classList.add('dancing');
+}
+} else if (btnObj.fx === "sun") {
+if (box) {
+box.classList.remove('sun-flash');
+void box.offsetWidth;
+box.classList.add('sun-flash');
+}
+if (actor) {
+actor.innerText = btnObj.actorAfter;
+actor.style.transform = "scale(1.18) rotate(6deg)";
+setTimeout(function() { actor.style.transform = "scale(1) rotate(0deg)"; }, 550);
+}
+} else {
+if (actor) {
+actor.innerText = btnObj.actorAfter;
+actor.classList.remove('dancing');
+void actor.offsetWidth;
+actor.classList.add('dancing');
+}
+}
+
+if (out) {
+out.style.animation = 'none';
+void out.offsetWidth;
+out.style.animation = 'widgetPop 0.28s ease-out';
+out.innerText = btnObj.msg;
+}
+
+markWidgetUsed();
+}
+
+function renderArticlesPage(dayRec) {
+var box = document.getElementById('todayArticlesList');
+if (!ARTICLES.length) {
+box.innerHTML = '<div class="card">Не найден файл <b>articles.js</b> рядом с <b>index.html</b>.</div>';
+return;
+}
+
+var todayList = getTodayArticles();
+document.getElementById('articlesDayHeading').innerText = "Статьи на " + getDayLabel();
+document.getElementById('articlesDaySub').innerText = "Сегодня открыты 3 статьи. В каждой — свой интерактив (ползунок или весёлые кнопки) и тест на 3 вопроса.";
+
+box.innerHTML = '';
+
+for (var i = 0; i < todayList.length; i++) {
+var art = todayList[i];
+var isPassed = dayRec.passedArticleIds.indexOf(art.id) !== -1;
+var photoInfo = getArticlePhotoInfo(art, i);
+
+var prose =
+'<img class="article-photo" src="' + photoInfo.url + '" alt="' + art.title + '" onerror="handlePhotoFallback(this, ' + photoInfo.idx + ')">' +
+'<div class="article-prose">';
+for (var p = 0; p < art.paragraphs.length; p++) {
+prose += '<p>' + art.paragraphs[p] + '</p>';
+}
+prose += '</div>';
+
+var qHtml = '<div class="quiz-box"><h4>Тест по статье (3 вопроса)</h4><form id="qf-' + art.id + '">';
+for (var qi = 0; qi < art.q.length; qi++) {
+var sq = getShuffledQuestion(art.id, qi, art.q[qi]);
+qHtml += '<div class="q-card"><div class="q-text">' + (qi + 1) + '. ' + sq.text + '</div>';
+for (var oi = 0; oi < sq.opts.length; oi++) {
+qHtml += '<label class="opt-item"><input type="radio" name="' + art.id + '_q' + qi + '" value="' + oi + '"> ' + sq.opts[oi] + '</label>';
+}
+qHtml += '</div>';
+}
+qHtml += '<button type="button" class="btn" onclick="submitTest(\'' + art.id + '\')">Проверить тест</button>';
+qHtml += '<div class="q-result" id="qr-' + art.id + '"></div></form></div>';
+
+var pocket = document.createElement('div');
+pocket.className = 'pocket' + (i === 0 ? ' open' : '');
+pocket.innerHTML =
+'<div class="pocket-head" onclick="this.parentElement.classList.toggle(\'open\')">' +
+'<div class="pocket-head-left">' +
+'<img class="pocket-thumb" src="' + photoInfo.url + '" alt="" onerror="handlePhotoFallback(this, ' + photoInfo.idx + ')">' +
+'<div><span class="tag">' + art.cat + ' • ~2 мин чтения</span><div class="pocket-title">' + art.title + '</div></div>' +
+'</div>' +
+'<span class="pocket-status ' + (isPassed ? 'passed' : '') + '">' + (isPassed ? '✓ Тест пройден' : 'Открыть кармашек') + '</span>' +
+'</div>' +
+'<div class="pocket-body">' + prose + renderWidgetHtml(art) + qHtml + '</div>';
+
+box.appendChild(pocket);
+}
+}
+
+function submitTest(artId) {
+var art = ARTICLES.find(function(a) { return a.id === artId; });
+var resEl = document.getElementById('qr-' + artId);
+resEl.className = 'q-result';
+
+var answeredAll = true;
+var correctCount = 0;
+var lines = [];
+
+for (var i = 0; i < art.q.length; i++) {
+var sq = getShuffledQuestion(art.id, i, art.q[i]);
+var radios = document.getElementsByName(artId + '_q' + i);
+var picked = -1;
+for (var r = 0; r < radios.length; r++) {
+if (radios[r].checked) picked = parseInt(radios[r].value, 10);
+}
+if (picked === -1) {
+answeredAll = false;
+} else if (picked === sq.ans) {
+correctCount++;
+lines.push("Вопрос " + (i + 1) + ": правильно.");
+} else {
+lines.push("Вопрос " + (i + 1) + ": неправильно (верный ответ: «" + sq.opts[sq.ans] + "»).");
+}
+}
+
+if (!answeredAll) {
+resEl.classList.add('err');
+resEl.innerHTML = "<b>Ответь на все 3 вопроса</b>, чтобы проверить тест.";
+return;
+}
+
+if (correctCount === art.q.length) {
+var store = getStore();
+var rec = ensureDayRecord(store, getDayKey());
+rec.testDone = true;
+if (rec.passedArticleIds.indexOf(artId) === -1) rec.passedArticleIds.push(artId);
+saveStore(store);
+
+resEl.classList.add('ok');
+resEl.innerHTML = "<b>Отлично! Все 3 из 3 ответов верные.</b> Галочка за тест в трекере поставлена автоматически.<br><div style='margin-top:6px;'>" + lines.join("<br>") + "</div>";
+renderAll();
+} else {
+resEl.classList.add('err');
+resEl.innerHTML = "<b>Правильных ответов: " + correctCount + " из " + art.q.length + ".</b> Исправь ошибки и проверь снова.<br><div style='margin-top:6px;'>" + lines.join("<br>") + "</div>";
+}
+}
+
+function renderTrackerPage(info, store) {
+var streak = info.streak;
+var totalXp = info.totalXp;
+var dayRec = info.dayRec;
+
+document.getElementById('trackerTitle').innerText = "Трекер на " + getDayLabel();
+document.getElementById('trackerMeta').innerText = "Дата: " + getDayKey() + " • Все галочки ставятся автоматически после выполнения действий. Стрик сбрасывается только если за день нет ни одного выполненного задания.";
+
+document.getElementById('streakValue').innerText = "🔥 " + streak + " дн.";
+document.getElementById('streakNote').innerText = isAnyTaskDoneInDay(dayRec)
+? "Сегодня есть выполненное задание — стрик активен."
+: "Выполни хотя бы одно автоматическое задание сегодня, чтобы удержать стрик.";
+document.getElementById('totalXpValue').innerText = "⚡ " + totalXp + " XP";
+
+var xpBadge = document.getElementById('xpBadge');
+xpBadge.innerText = "⚡ Всего: " + totalXp + " XP";
+if (totalXp > lastDisplayedXp) {
+xpBadge.classList.remove('bump');
+void xpBadge.offsetWidth;
+xpBadge.classList.add('bump');
+}
+lastDisplayedXp = totalXp;
+
+var curRank = RANKS[0];
+var nextRank = null;
+for (var r = 0; r < RANKS.length; r++) {
+if (totalXp >= RANKS[r].minXp) {
+curRank = RANKS[r];
+nextRank = RANKS[r + 1] || null;
+}
+}
+document.getElementById('currentRankValue').innerText = curRank.title;
+document.getElementById('nextRankNote').innerText = nextRank
+? "До звания «" + nextRank.title + "»: " + (nextRank.minXp - totalXp) + " XP"
+: "Максимальное звание открыто";
+
+var list = document.getElementById('trackerRows');
+list.innerHTML = '';
+
+for (var i = 0; i < info.tasks.length; i++) {
+var t = info.tasks[i];
+var row = document.createElement('div');
+row.className = 't-row' + (t.done ? ' done' : '');
+row.innerHTML =
+'<div class="t-left">' +
+'<span style="font-size:20px;">' + (t.done ? '☑' : '☐') + '</span>' +
+'<span class="t-label">' + t.text + '</span>' +
+'</div>' +
+'<span class="pill-hint">' + t.hint + '</span>' +
+'<b>+' + t.xp + ' XP</b>';
+list.appendChild(row);
+}
+
+var achBox = document.getElementById('achievementsList');
+achBox.innerHTML = '';
+for (var a = 0; a < ACHIEVEMENTS.length; a++) {
+var ach = ACHIEVEMENTS[a];
+var unlocked = store.unlockedAchievements.indexOf(ach.id) !== -1;
+var card = document.createElement('div');
+card.className = 'ach-card' + (unlocked ? ' unlocked' : '');
+card.innerHTML =
+'<div class="ach-title">' + (unlocked ? '🏅 ' : '🔒 ') + ach.title + ' (+' + ach.xp + ' XP)</div>' +
+'<div class="ach-desc">' + ach.desc + '</div>';
+achBox.appendChild(card);
+}
+}
+
+function sendTopicSuggestion() {
+var titleInput = document.getElementById('topicTitleInput');
+var notesInput = document.getElementById('topicNotesInput');
+var btn = document.getElementById('sendTopicBtn');
+var statusEl = document.getElementById('suggestStatus');
+
+var title = titleInput.value.trim();
+var notes = notesInput.value.trim();
+
+statusEl.className = 'q-result';
+if (!title) {
+statusEl.classList.add('err');
+statusEl.innerHTML = "<b>Укажи название или суть темы</b> перед отправкой.";
+return;
+}
+
+btn.disabled = true;
+btn.innerText = "Отправка...";
+
+fetch(FORM_SUBMIT_AJAX_URL, {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Accept": "application/json"
+},
+body: JSON.stringify({
+_subject: "GreenTeen — Новая тема статьи: " + title,
+_template: "table",
+"Предлагаемая тема": title,
+"Комментарий и вопросы": notes || "Не указаны"
+})
+})
+.then(function(response) {
+return response.json().then(function(data) {
+return { ok: response.ok, data: data };
+});
+})
+.then(function(res) {
+btn.disabled = false;
+btn.innerText = "Отправить тему";
+
+if (res.ok) {
+var store = getStore();
+if (store.unlockedAchievements.indexOf("topic_sent") === -1) {
+var ach = ACHIEVEMENTS.find(function(x) { return x.id === "topic_sent"; });
+store.unlockedAchievements.push("topic_sent");
+store.baseXp += ach.xp;
+saveStore(store);
+renderAll();
+}
+
+titleInput.value = "";
+notesInput.value = "";
+statusEl.classList.add('ok');
+statusEl.innerHTML = "<b>Тема отправлена напрямую на почту автора!</b> Если это первая отправка на новый адрес, проверь почту " + RECIPIENT_EMAIL + " на наличие письма активации от службы отправки форм.";
+} else {
+statusEl.classList.add('err');
+statusEl.innerHTML = "<b>Не удалось отправить письмо автоматически:</b> " + (res.data && res.data.message ? res.data.message : "проверь подключение к интернету.");
+}
+})
+.catch(function() {
+btn.disabled = false;
+btn.innerText = "Отправить тему";
+statusEl.classList.add('err');
+statusEl.innerHTML = "<b>Ошибка сети при отправке.</b> Проверь доступ в интернет или открой сайт по адресу https:// на GitHub Pages.";
+});
+}
+
+function renderAll() {
+var store = getStore();
+var info = recalculateState(store);
+renderArticlesPage(info.dayRec);
+renderTrackerPage(info, store);
+updateEdgeButtons();
+}
+
+renderAll();
+runIntroAnimation();
+</script>
+</body>
+</html>
